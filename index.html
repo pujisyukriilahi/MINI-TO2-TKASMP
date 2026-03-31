@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Tryout Aljabar - Pertemuan 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- MathJax untuk merender persamaan LaTeX -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        .option-card { cursor: pointer; transition: all 0.2s; border: 2px solid #e5e7eb; position: relative; }
+        .option-card:hover { border-color: #3b82f6; background-color: #f0f7ff; }
+        .selected { border-color: #2563eb; background-color: #dbeafe; font-weight: bold; }
+        .nav-btn { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; border: 2px solid transparent; }
+        .nav-unanswered { background-color: #f3f4f6; color: #9ca3af; border-color: #e5e7eb; }
+        .nav-answered { background-color: #2563eb; color: white; }
+        .nav-current { border-color: #1e3a8a; box-shadow: 0 0 0 2px #bfdbfe; }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Penyesuaian tampilan MathJax */
+        .mjx-chtml { font-size: 110% !important; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 min-h-screen">
+
+    <script>
+        const WA_GURU = "628971021300"; 
+    </script>
+
+    <!-- HALAMAN AWAL (INTRO) -->
+    <div id="intro-screen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-8 border border-slate-200 fade-in text-center">
+            <div class="bg-indigo-600 w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-xl shadow-indigo-100">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2-2H7a2 2 0 002 2v14a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <h1 class="text-2xl font-black text-slate-900 uppercase mb-2 tracking-tight">Mini Tryout Aljabar</h1>
+            <p class="text-slate-500 font-medium mb-8 text-sm italic">Persiapan TKA Matematika - Pertemuan 2</p>
+
+            <div class="space-y-4 mb-8 text-left">
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Nama Lengkap Murid</label>
+                    <input type="text" id="input-name" placeholder="Masukkan nama..." class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-indigo-600 outline-none font-bold transition-all">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 ml-1">Asal Sekolah</label>
+                    <input type="text" id="input-school" placeholder="Contoh: SMPN 1 Jakarta" class="w-full px-5 py-4 rounded-2xl bg-slate-50 border border-slate-200 focus:border-indigo-600 outline-none font-bold transition-all">
+                </div>
+            </div>
+
+            <button onclick="startQuiz()" class="w-full bg-indigo-600 text-white py-5 rounded-2xl font-black text-lg hover:bg-indigo-700 shadow-xl shadow-indigo-100 transition-all active:scale-95">
+                MULAI MENGERJAKAN
+            </button>
+            <p class="mt-4 text-[10px] text-slate-400 font-bold uppercase tracking-wider">Waktu: 25 Menit | 10 Soal</p>
+        </div>
+    </div>
+
+    <!-- AREA PENGERJAAN SOAL -->
+    <div id="quiz-screen" class="hidden max-w-5xl mx-auto py-8 px-4 fade-in">
+        <div class="flex flex-col lg:flex-row gap-6">
+            <div class="flex-1">
+                <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
+                    <div class="bg-slate-50 px-8 py-4 border-b flex justify-between items-center">
+                        <div class="flex flex-col">
+                            <span id="display-info" class="text-[10px] font-black text-indigo-600 uppercase tracking-widest"></span>
+                            <h2 class="text-sm font-bold text-slate-400 italic">Materi: PLSV, PtLSV, & SPLDV</h2>
+                        </div>
+                        <div id="timer" class="text-2xl font-mono font-black text-red-600 bg-red-50 px-4 py-1 rounded-xl border border-red-100">25:00</div>
+                    </div>
+                    
+                    <div class="p-8">
+                        <div class="flex items-start gap-5 mb-8">
+                            <span id="q-num" class="bg-slate-800 text-white font-black px-5 py-3 rounded-2xl text-xl shadow-lg shadow-slate-200">1</span>
+                            <div class="flex-1">
+                                <div class="bg-blue-50 border-l-4 border-blue-500 p-4 mb-6 rounded-r-xl">
+                                    <p id="stimulus-text" class="text-sm text-blue-900 leading-relaxed font-medium"></p>
+                                </div>
+                                <h2 id="question-text" class="text-lg md:text-xl font-bold text-slate-800 leading-tight"></h2>
+                            </div>
+                        </div>
+
+                        <div id="options-box" class="space-y-3"></div>
+                    </div>
+
+                    <div class="p-6 bg-slate-50 border-t flex justify-between items-center text-sm">
+                        <button id="prev-btn" onclick="changeQuestion(-1)" class="px-6 py-3 font-black text-slate-400 hover:text-indigo-600 disabled:opacity-30 uppercase">Kembali</button>
+                        <button id="next-btn" onclick="changeQuestion(1)" class="bg-indigo-600 text-white px-10 py-3 rounded-2xl font-black shadow-lg hover:bg-indigo-700 uppercase">Lanjut</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="w-full lg:w-64">
+                <div class="bg-white p-6 rounded-3xl shadow-md border border-slate-200 sticky top-8 text-center">
+                    <h3 class="text-[10px] font-black text-slate-400 uppercase mb-4 tracking-widest">Pilih Nomor</h3>
+                    <div id="nav-grid" class="grid grid-cols-4 gap-2 mb-8"></div>
+                    <button onclick="confirmFinish()" class="w-full bg-emerald-600 text-white py-4 rounded-2xl font-black text-sm shadow-lg shadow-emerald-100 hover:bg-emerald-700 transition-all uppercase">Selesai</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HALAMAN HASIL AKHIR -->
+    <div id="result-screen" class="hidden min-h-screen flex items-center justify-center p-4">
+        <div class="max-w-xl w-full bg-white rounded-[40px] shadow-2xl p-10 text-center border border-slate-200 fade-in">
+            <h2 class="text-3xl font-black text-slate-900 uppercase mb-2 italic tracking-tighter">Hasil Evaluasi</h2>
+            <p class="text-slate-400 font-medium mb-10 text-sm">Nilai kamu sudah dikalkulasi secara otomatis.</p>
+
+            <div class="bg-slate-50 rounded-[32px] p-10 mb-10 border border-slate-100 relative overflow-hidden">
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2">Nilai Akhir</p>
+                <div id="final-score" class="text-9xl font-black text-indigo-600 leading-none mb-6">0</div>
+                <div class="flex justify-center gap-6">
+                    <div class="text-center">
+                        <p class="text-[10px] font-bold text-emerald-500 uppercase mb-1">Benar</p>
+                        <p id="correct-count" class="text-xl font-black text-slate-700">0</p>
+                    </div>
+                    <div class="w-px h-10 bg-slate-200 self-center"></div>
+                    <div class="text-center">
+                        <p class="text-[10px] font-bold text-rose-500 uppercase mb-1">Salah</p>
+                        <p id="wrong-count" class="text-xl font-black text-slate-700">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <button onclick="sendToWA()" class="w-full bg-emerald-500 text-white py-5 rounded-3xl font-black text-lg shadow-xl shadow-emerald-100 flex items-center justify-center gap-3 hover:bg-emerald-600 transition-all">
+                    KIRIM HASIL KE WHATSAPP GURU
+                </button>
+                <button onclick="copyToExcel()" class="w-full bg-white border-2 border-slate-100 text-slate-600 py-4 rounded-3xl font-bold text-sm hover:bg-slate-50 transition-all">
+                    SALIN FORMAT EXCEL
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KONFIRMASI SELESAI -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-[32px] p-10 max-w-sm w-full shadow-2xl text-center border border-slate-100">
+            <h3 class="text-2xl font-black text-slate-900 mb-4">Kirim Jawaban?</h3>
+            <p class="text-slate-500 font-medium mb-10 text-sm leading-relaxed">Setelah dikirim, kamu tidak bisa mengubah jawaban lagi.</p>
+            <div class="flex gap-3">
+                <button onclick="closeModal()" class="flex-1 py-4 font-black text-slate-400 bg-slate-50 rounded-2xl hover:bg-slate-100 uppercase text-xs">Batal</button>
+                <button onclick="finishQuiz()" class="flex-1 py-4 font-black text-white bg-indigo-600 rounded-2xl shadow-lg shadow-indigo-100 hover:bg-indigo-700 uppercase text-xs">Ya, Kirim</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { 
+                type: "mcq", 
+                stimulus: "Sebuah aplikasi kursus online 'Pintar Bersama' memiliki biaya pendaftaran tetap sebesar Rp25.000,00 dan biaya tambahan sebesar Rp15.000,00 untuk setiap modul materi yang dibeli. Budi membayar total Rp130.000,00 bulan ini.", 
+                question: "Jika \\(x\\) menyatakan jumlah modul yang dibeli, manakah pernyataan yang benar?", 
+                options: [
+                    "Model matematikanya adalah \\(25.000x + 15.000 = 130.000\\).", 
+                    "Jumlah modul yang dibeli Budi adalah 7 buah.", 
+                    "Jika Budi membeli 10 modul, ia harus membayar Rp175.000,00.", 
+                    "Nilai \\(x\\) yang memenuhi persamaan tersebut adalah 8."
+                ], 
+                answer: 1 
+            },
+            { 
+                type: "mcq", 
+                stimulus: "Sebuah lift di apartemen memiliki kapasitas beban maksimal 550 kg. Di dalam lift sudah terdapat 4 orang dengan total berat badan 280 kg. Seseorang ingin memasukkan beberapa kotak paket yang masing-masing beratnya 20 kg ke dalam lift tersebut.", 
+                question: "Berapa jumlah kotak paling banyak yang dapat dimasukkan ke dalam lift agar tidak melebihi kapasitas?", 
+                options: ["13 kotak", "14 kotak", "27 kotak", "28 kotak"], 
+                answer: 0 
+            },
+            { 
+                type: "tf", 
+                stimulus: "Siswa A membeli 2 porsi siomay dan 1 gelas es jeruk seharga Rp25.000,00. Siswa B membeli 1 porsi siomay dan 2 gelas es jeruk seharga Rp20.000,00.", 
+                question: "Berdasarkan data tersebut, tentukan Benar atau Salah pernyataan berikut!", 
+                options: [
+                    "Harga satu porsi siomay adalah Rp10.000,00.", 
+                    "Harga satu gelas es jeruk adalah Rp5.000,00.", 
+                    "Jika membeli 1 siomay dan 1 es jeruk, harganya adalah Rp15.000,00."
+                ], 
+                answer: [true, true, true] 
+            },
+            { 
+                type: "mcq", 
+                stimulus: "Sebuah taman berbentuk persegi panjang memiliki panjang \\((2x + 3)\\) meter dan lebar \\((x + 1)\\) meter. Keliling taman tersebut adalah 32 meter.", 
+                question: "Berapakah luas taman sebenarnya?", 
+                options: ["12 m²", "24 m²", "55 m²", "63 m²"], 
+                answer: 2 
+            },
+            { 
+                type: "checkbox", 
+                stimulus: "Syarat untuk lulus ujian seleksi adalah memiliki nilai rata-rata dari tiga tes tidak kurang dari 75. Nilai tes pertama dan kedua seorang siswa berturut-turut adalah 68 dan 74.", 
+                question: "Manakah pernyataan berikut yang sesuai dengan kondisi siswa tersebut? (Pilih semua yang benar)", 
+                options: [
+                    "Nilai tes ketiga minimal yang harus diperoleh adalah 83.", 
+                    "Jika siswa tersebut mendapat nilai 80 pada tes ketiga, maka ia dinyatakan lulus.", 
+                    "Model matematikanya adalah \\(\\frac{68 + 74 + x}{3} \\ge 75\\).", 
+                    "Siswa tersebut tidak mungkin lulus karena nilai dua tes awalnya di bawah 75."
+                ], 
+                answer: [0, 2] 
+            },
+            { 
+                type: "mcq", 
+                stimulus: "Di sebuah area parkir terdapat 40 kendaraan yang terdiri dari mobil (roda 4) dan motor (roda 2). Penjaga parkir menghitung total jumlah roda seluruh kendaraan adalah 110 buah.", 
+                question: "Berapa selisih jumlah motor dan mobil di area parkir tersebut?", 
+                options: ["10 kendaraan", "15 kendaraan", "25 kendaraan", "30 kendaraan"], 
+                answer: 0 
+            },
+            { 
+                type: "mcq", 
+                stimulus: "Ani memiliki uang Rp100.000,00. Ia membeli sebuah tas seharga Rp45.000,00. Sisa uangnya akan digunakan untuk membeli beberapa buku tulis yang harganya Rp6.000,00 per buah.", 
+                question: "Manakah pertidaksamaan yang tepat untuk menentukan jumlah buku maksimal (\\(n\\)) yang bisa dibeli Ani?", 
+                options: [
+                    "\\(6.000n + 45.000 < 100.000\\)", 
+                    "\\(6.000n + 45.000 \\le 100.000\\)", 
+                    "\\(6.000n - 45.000 \\ge 100.000\\)", 
+                    "\\(6.000n \\le 45.000\\)"
+                ], 
+                answer: 1 
+            },
+            { 
+                type: "mcq", 
+                stimulus: "Panitia konser amal menjual dua jenis tiket: Tiket VIP seharga Rp150.000,00 dan Tiket Reguler seharga Rp80.000,00. Total tiket yang terjual adalah 200 lembar dan uang yang terkumpul adalah Rp21.600.000,00.", 
+                question: "Berapa banyak tiket VIP yang terjual?", 
+                options: ["80 lembar", "100 lembar", "120 lembar", "150 lembar"], 
+                answer: 0 
+            },
+            { 
+                type: "mcq", 
+                stimulus: "Perhatikan pertidaksamaan: \\(-4x + 12 < 20\\).", 
+                question: "Manakah langkah penyelesaian dan hasil yang benar?", 
+                options: [
+                    "\\(-4x < 8 \\rightarrow x < -2\\)", 
+                    "\\(-4x < 8 \\rightarrow x > -2\\)", 
+                    "\\(-4x < 32 \\rightarrow x < -8\\)", 
+                    "\\(-4x < 32 \\rightarrow x > -8\\)"
+                ], 
+                answer: 1 // FIX: Kunci jawaban B (indeks 1)
+            },
+            { 
+                type: "tf", 
+                stimulus: "Paket A: Biaya berlangganan Rp50.000,00 ditambah Rp2.000,00 per GB. Paket B: Tanpa biaya berlangganan, namun tarifnya Rp4.500,00 per GB.", 
+                question: "Tentukan Benar atau Salah pernyataan berikut berdasarkan perbandingan harga paket internet!", 
+                options: [
+                    "Paket B selalu lebih murah daripada Paket A untuk semua jumlah penggunaan GB.", 
+                    "Jika menggunakan internet sebanyak 20 GB, maka Paket A lebih hemat.", 
+                    "Kedua paket akan berharga sama jika penggunaan internet mencapai 25 GB."
+                ], 
+                answer: [false, false, false] 
+            }
+        ];
+
+        let currentIdx = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let student = { name: "", school: "" };
+        let timeLeft = 25 * 60;
+        let timerId;
+        let isFinished = false;
+
+        function startQuiz() {
+            student.name = document.getElementById('input-name').value.trim();
+            student.school = document.getElementById('input-school').value.trim();
+            if (!student.name || !student.school) { alert("Isi Nama & Asal Sekolah!"); return; }
+            document.getElementById('intro-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            document.getElementById('display-info').innerText = `${student.name} | ${student.school}`;
+            initNav();
+            loadQuestion();
+            timerId = setInterval(updateTimer, 1000);
+        }
+
+        function updateTimer() {
+            timeLeft--;
+            if (timeLeft <= 0) { finishQuiz(); return; }
+            let m = Math.floor(timeLeft / 60);
+            let s = timeLeft % 60;
+            document.getElementById('timer').innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        function initNav() {
+            const grid = document.getElementById('nav-grid');
+            grid.innerHTML = '';
+            questions.forEach((_, i) => {
+                const btn = document.createElement('div');
+                btn.id = `nav-${i}`;
+                btn.className = 'nav-btn nav-unanswered';
+                btn.innerText = i + 1;
+                btn.onclick = () => { currentIdx = i; loadQuestion(); };
+                grid.appendChild(btn);
+            });
+        }
+
+        function loadQuestion() {
+            const q = questions[currentIdx];
+            document.getElementById('q-num').innerText = currentIdx + 1;
+            document.getElementById('stimulus-text').innerText = q.stimulus;
+            document.getElementById('question-text').innerHTML = q.question;
+            
+            document.querySelectorAll('.nav-btn').forEach((btn, idx) => {
+                btn.classList.remove('nav-current');
+                if (idx === currentIdx) btn.classList.add('nav-current');
+                const ans = userAnswers[idx];
+                let done = ans !== null && (!Array.isArray(ans) || (ans.length > 0 && !ans.includes(null)));
+                btn.className = `nav-btn ${done ? 'nav-answered' : 'nav-unanswered'} ${idx === currentIdx ? 'nav-current' : ''}`;
+            });
+
+            const box = document.getElementById('options-box');
+            box.innerHTML = '';
+
+            if (q.type === 'mcq') {
+                q.options.forEach((opt, i) => {
+                    const d = document.createElement('div');
+                    d.className = `option-card p-4 rounded-2xl flex items-center gap-4 ${userAnswers[currentIdx] === i ? 'selected shadow-sm' : ''}`;
+                    d.innerHTML = `<span class="w-8 h-8 rounded-full border-2 flex items-center justify-center font-black text-xs shrink-0">${String.fromCharCode(65 + i)}</span> <span class="font-bold text-slate-700">${opt}</span>`;
+                    d.onclick = () => { userAnswers[currentIdx] = i; loadQuestion(); };
+                    box.appendChild(d);
+                });
+            } else if (q.type === 'checkbox') {
+                if (!userAnswers[currentIdx]) userAnswers[currentIdx] = [];
+                q.options.forEach((opt, i) => {
+                    const sel = userAnswers[currentIdx].includes(i);
+                    const d = document.createElement('div');
+                    d.className = `option-card p-4 rounded-2xl flex items-center gap-4 ${sel ? 'selected shadow-sm' : ''}`;
+                    d.innerHTML = `<div class="w-6 h-6 border-2 rounded-lg flex items-center justify-center text-blue-600 shrink-0">${sel ? '✓' : ''}</div> <span class="font-bold text-slate-700">${opt}</span>`;
+                    d.onclick = () => {
+                        const pos = userAnswers[currentIdx].indexOf(i);
+                        if (pos > -1) userAnswers[currentIdx].splice(pos, 1);
+                        else userAnswers[currentIdx].push(i);
+                        loadQuestion();
+                    };
+                    box.appendChild(d);
+                });
+            } else if (q.type === 'tf') {
+                if (!userAnswers[currentIdx]) userAnswers[currentIdx] = new Array(q.options.length).fill(null);
+                q.options.forEach((opt, i) => {
+                    const row = document.createElement('div');
+                    row.className = "flex flex-col md:flex-row justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100 gap-4";
+                    row.innerHTML = `<p class="text-sm font-bold flex-1 text-slate-600">${opt}</p>
+                        <div class="flex gap-2">
+                            <button onclick="setTF(${i}, true)" class="px-5 py-2 rounded-xl text-[10px] font-black tracking-widest ${userAnswers[currentIdx][i] === true ? 'bg-emerald-600 text-white shadow-lg' : 'bg-white border text-slate-400'} uppercase">Benar</button>
+                            <button onclick="setTF(${i}, false)" class="px-5 py-2 rounded-xl text-[10px] font-black tracking-widest ${userAnswers[currentIdx][i] === false ? 'bg-rose-600 text-white shadow-lg' : 'bg-white border text-slate-400'} uppercase">Salah</button>
+                        </div>`;
+                    box.appendChild(row);
+                });
+            }
+            document.getElementById('prev-btn').disabled = currentIdx === 0;
+            document.getElementById('next-btn').innerText = currentIdx === questions.length - 1 ? "SELESAI" : "LANJUT";
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        window.setTF = (i, v) => { userAnswers[currentIdx][i] = v; loadQuestion(); };
+        function changeQuestion(s) { 
+            if (s === 1 && currentIdx === questions.length - 1) { confirmFinish(); return; }
+            currentIdx += s; loadQuestion(); 
+        }
+
+        function confirmFinish() { document.getElementById('confirm-modal').classList.remove('hidden'); }
+        function closeModal() { document.getElementById('confirm-modal').classList.add('hidden'); }
+
+        let FINAL_SCORE = 0;
+        let RESULTS_DETAIL = [];
+
+        function finishQuiz() {
+            if(isFinished) return;
+            isFinished = true;
+            clearInterval(timerId);
+            let ok = 0;
+            RESULTS_DETAIL = [];
+
+            questions.forEach((q, i) => {
+                const ua = userAnswers[i];
+                let isCorrect = false;
+                if (q.type === 'mcq' && ua === q.answer) isCorrect = true;
+                else if (q.type === 'checkbox' && Array.isArray(ua) && ua.sort().join(',') === q.answer.sort().join(',')) isCorrect = true;
+                else if (q.type === 'tf' && JSON.stringify(ua) === JSON.stringify(q.answer)) isCorrect = true;
+                
+                if (isCorrect) ok++;
+                else RESULTS_DETAIL.push(i + 1);
+            });
+
+            FINAL_SCORE = Math.round((ok / questions.length) * 100);
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('confirm-modal').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').innerText = FINAL_SCORE;
+            document.getElementById('correct-count').innerText = ok;
+            document.getElementById('wrong-count').innerText = questions.length - ok;
+        }
+
+        function sendToWA() {
+            const benars = document.getElementById('correct-count').innerText;
+            const salahNo = RESULTS_DETAIL.length > 0 ? RESULTS_DETAIL.join(", ") : "Tidak ada";
+            
+            const text = `*LAPORAN MINI TRYOUT ALJABAR*\n*PERTEMUAN 2 - TKA MATEMATIKA*\n\n` +
+                         `👤 Nama: ${student.name}\n` +
+                         `🏫 Sekolah: ${student.school}\n` +
+                         `📈 *Skor: ${FINAL_SCORE}*\n` +
+                         `✅ Benar: ${benars} / 10\n` +
+                         `❌ Salah di Nomor: ${salahNo}\n\n` +
+                         `⏰ Selesai: ${new Date().toLocaleString('id-ID')}\n` +
+                         `--------------------------\n` +
+                         `_Mohon diperiksa kembali pembahasannya guru._`;
+            
+            const url = `https://wa.me/${WA_GURU}?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        function copyToExcel() {
+            const benars = document.getElementById('correct-count').innerText;
+            const salahNo = RESULTS_DETAIL.length > 0 ? RESULTS_DETAIL.join(", ") : "N/A";
+            const excelFormat = `${student.name}\t${student.school}\t${FINAL_SCORE}\t${benars}\t${salahNo}\t${new Date().toLocaleDateString()}`;
+            
+            const area = document.createElement('textarea');
+            area.value = excelFormat;
+            document.body.appendChild(area);
+            area.select();
+            document.execCommand('copy');
+            document.body.removeChild(area);
+            alert("Data disalin! Format: Nama [Tab] Sekolah [Tab] Skor [Tab] Benar [Tab] No. Salah [Tab] Tgl");
+        }
+    </script>
+</body>
+</html>
